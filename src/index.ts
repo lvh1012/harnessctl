@@ -45,5 +45,12 @@ export { expandHome, getHarnessPaths } from './core/paths';
 export { buildApplyPlan } from './core/planner';
 export { scanRepoForSecrets, scrubObjectSecrets } from './core/secret-guard';
 export { computeSmartMerge, toJsonPointer, fromJsonPointer } from './core/smart-merge';
-export { encryptVault, decryptVault } from './core/vault';
+export {
+  Argon2idParamsSchema,
+  EncryptedVaultSchema,
+  decryptVault,
+  encryptVault,
+  type Argon2idParams,
+  type EncryptedVaultEnvelope,
+} from './core/vault';
 export { runImport } from './importer/importer';

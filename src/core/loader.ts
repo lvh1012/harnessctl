@@ -407,7 +407,7 @@ export const DEFAULT_TOOLS_CATALOG: ToolSpec[] = [
     category: 'runtime',
     required: true,
     description: 'JavaScript runtime for coding agents and npx MCP servers',
-    verify: { command: 'node --version', minVersion: '20.0.0' },
+    verify: { command: 'node --version', minVersion: '24.7.0' },
     install: {
       windows: { manager: 'winget', package: 'OpenJS.NodeJS.LTS' },
       macos: { manager: 'brew', package: 'node' },

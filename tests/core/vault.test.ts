@@ -19,7 +19,7 @@ afterEach(async () => {
   }
 });
 
-describe('vault (AES-256-GCM + scrypt)', () => {
+describe('vault (AES-256-GCM + Argon2id)', () => {
   it('encrypts and decrypts secrets roundtrip with unique salt and IV', () => {
     const secrets = {
       GITHUB_TOKEN: 'ghp_testSecretValue1234567890abcd',
@@ -29,8 +29,15 @@ describe('vault (AES-256-GCM + scrypt)', () => {
     const env1 = encryptVault(secrets, 'correct-horse-battery');
     const env2 = encryptVault(secrets, 'correct-horse-battery');
 
+    expect(env1.version).toBe(1);
     expect(env1.cipher).toBe('aes-256-gcm');
-    expect(env1.kdf).toBe('scrypt');
+    expect(env1.kdf).toBe('argon2id');
+    expect(env1.kdfParams).toEqual({
+      memory: 65536,
+      passes: 3,
+      parallelism: 4,
+      tagLength: 32,
+    });
     expect(env1.salt).not.toBe(env2.salt);
     expect(env1.iv).not.toBe(env2.iv);
     expect(env1.ciphertext).not.toBe(env2.ciphertext);
@@ -40,16 +47,66 @@ describe('vault (AES-256-GCM + scrypt)', () => {
     expect(decrypted).toEqual(secrets);
   });
 
-  it('rejects wrong passphrase and tampered ciphertext', () => {
+  it('rejects wrong passphrase, tampered ciphertext, auth tag, and AAD metadata', () => {
     const envelope = encryptVault({ API_KEY: 'super-secret-value' }, 'right-pass');
 
     expect(() => decryptVault(envelope, 'wrong-pass')).toThrow(/Failed to decrypt vault/i);
 
-    const tampered = {
+    const tamperedCiphertext = {
       ...envelope,
       ciphertext: Buffer.from('corrupted-payload').toString('base64'),
     };
-    expect(() => decryptVault(tampered, 'right-pass')).toThrow(/Failed to decrypt vault/i);
+    expect(() => decryptVault(tamperedCiphertext, 'right-pass')).toThrow(/Failed to decrypt vault/i);
+
+    const tamperedTag = {
+      ...envelope,
+      tag: Buffer.alloc(16, 0).toString('base64'),
+    };
+    expect(() => decryptVault(tamperedTag, 'right-pass')).toThrow(/Failed to decrypt vault/i);
+
+    const tamperedParams = {
+      ...envelope,
+      kdfParams: { ...envelope.kdfParams, passes: 2 },
+    };
+    expect(() => decryptVault(tamperedParams, 'right-pass')).toThrow(/Failed to decrypt vault/i);
+
+    const tamperedSalt = {
+      ...envelope,
+      salt: Buffer.alloc(16, 7).toString('base64'),
+    };
+    expect(() => decryptVault(tamperedSalt, 'right-pass')).toThrow(/Failed to decrypt vault/i);
+  });
+
+  it('rejects legacy scrypt vault envelopes with a clear migration error', () => {
+    const legacyEnvelope = {
+      version: 1,
+      kdf: 'scrypt',
+      kdfParams: { N: 16384, r: 8, p: 1, keyLen: 32 },
+      cipher: 'aes-256-gcm',
+      salt: Buffer.alloc(16, 1).toString('base64'),
+      iv: Buffer.alloc(12, 2).toString('base64'),
+      tag: Buffer.alloc(16, 3).toString('base64'),
+      ciphertext: Buffer.from('legacy').toString('base64'),
+      updatedAt: new Date().toISOString(),
+    };
+
+    expect(() => decryptVault(legacyEnvelope, 'any-pass')).toThrow(/legacy scrypt/i);
+  });
+
+  it('rejects out-of-bounds or invalid Argon2id parameters', () => {
+    const envelope = encryptVault({ API_KEY: 'super-secret-value' }, 'right-pass');
+
+    const excessiveMemory = {
+      ...envelope,
+      kdfParams: { ...envelope.kdfParams, memory: 2 * 1024 * 1024 },
+    };
+    expect(() => decryptVault(excessiveMemory, 'right-pass')).toThrow();
+
+    const invalidMemoryRatio = {
+      ...envelope,
+      kdfParams: { memory: 16, passes: 3, parallelism: 4, tagLength: 32 },
+    };
+    expect(() => decryptVault(invalidMemoryRatio, 'right-pass')).toThrow(/at least 8 \* parallelism/i);
   });
 
   it('rejects too-short passphrases', () => {

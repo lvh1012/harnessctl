@@ -7,7 +7,7 @@ export function renderWindowsBootstrapScript(repoUrl: string): string {
   return `#Requires -Version 5.1
 <#
   harnessctl Windows Bootstrap Script
-  Installs Git + Node.js LTS (via winget) if missing, then initializes your harness SSOT.
+  Installs Git + Node.js >= 24.7 (via winget) if missing, then initializes your harness SSOT.
   Usage:
     powershell -ExecutionPolicy Bypass -File .\\bootstrap.ps1 -RepoUrl "${safeUrl}"
 #>
@@ -45,7 +45,7 @@ export function renderUnixBootstrapScript(repoUrl: string): string {
 set -euo pipefail
 
 # harnessctl macOS / Linux Bootstrap Script
-# Installs Git + Node.js if missing, then initializes your harness SSOT.
+# Installs Git + Node.js >= 24.7 if missing, then initializes your harness SSOT.
 REPO_URL="\${1:-${safeUrl}}"
 
 OS="$(uname -s)"
@@ -68,7 +68,7 @@ ensure_deps() {
     command -v git >/dev/null 2>&1 || sudo apt-get install -y git
     command -v node >/dev/null 2>&1 || sudo apt-get install -y nodejs npm
   else
-    echo "[harnessctl] Please install git and Node.js >= 20 manually, then re-run."
+    echo "[harnessctl] Please install git and Node.js >= 24.7 manually, then re-run."
     exit 1
   fi
 }

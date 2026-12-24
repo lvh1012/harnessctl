@@ -17,8 +17,10 @@ describe('tools-runner', () => {
   });
 
   it('compares minimum version constraints accurately', () => {
-    expect(compareMinVersion('26.15.1', '20.0.0')).toBe(true);
-    expect(compareMinVersion('18.19.0', '20.0.0')).toBe(false);
+    expect(compareMinVersion('26.15.1', '24.7.0')).toBe(true);
+    expect(compareMinVersion('24.7.0', '24.7.0')).toBe(true);
+    expect(compareMinVersion('24.6.0', '24.7.0')).toBe(false);
+    expect(compareMinVersion('22.20.0', '24.7.0')).toBe(false);
     expect(compareMinVersion(undefined, undefined)).toBe(true);
     expect(compareMinVersion(undefined, '1.0.0')).toBe(false);
   });
@@ -54,7 +56,7 @@ describe('tools-runner', () => {
       name: 'Node.js',
       category: 'runtime',
       required: true,
-      verify: { command: 'node --version', minVersion: '18.0.0' },
+      verify: { command: 'node --version', minVersion: '24.7.0' },
       install: {},
     };
     const okRes = await checkTool(nodeTool);

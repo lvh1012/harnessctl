@@ -129,7 +129,7 @@ export async function secretsVaultLockCommand(options: SecretsCmdOptions = {}): 
   const vaultPath = await writeVaultFile(ctx.repoPath, localSecrets, passphrase);
   console.log(
     pc.green(
-      `Encrypted ${Object.keys(localSecrets).length} secret(s) with AES-256-GCM + scrypt -> ${vaultPath}`,
+      `Encrypted ${Object.keys(localSecrets).length} secret(s) with AES-256-GCM + Argon2id -> ${vaultPath}`,
     ),
   );
   console.log(pc.dim('Safe to commit & push secrets.enc.json to your private Git repository.'));

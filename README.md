@@ -26,6 +26,8 @@ harnessctl adapter new opencode    # supports YAML spec or JS plugin
 
 ## Quick Start
 
+> **Prerequisites:** Node.js `>= 24.7.0` (required for native `node:crypto` Argon2id vault KDF) and Git.
+
 ### 1. First-Time Setup (Capture Your Current Machine)
 
 ```bash
@@ -62,7 +64,7 @@ Or run the generated 1-line bootstrapper inside your SSOT repo (`bootstrap/boots
 | `harnessctl rollback [id]` | Restore any previous backup snapshot from `~/.harnessctl/backups/` |
 | `harnessctl status \| pull \| push \| sync` | Git synchronization protected by Secret Leak Guard |
 | `harnessctl secrets list \| set \| scan` | Manage local secrets (`~/.harnessctl/secrets.env`) and scan SSOT for leaks |
-| `harnessctl secrets vault lock \| unlock` | Encrypt/decrypt secrets with built-in AES-256-GCM + scrypt (`secrets.enc.json`) |
+| `harnessctl secrets vault lock \| unlock` | Encrypt/decrypt secrets with built-in AES-256-GCM + Argon2id (`secrets.enc.json`) |
 | `harnessctl adapter list \| new <id>` | Inspect or scaffold custom YAML/JS adapters |
 | `harnessctl validate` | Validate all SSOT YAML/Markdown schemas and adapters |
 | `harnessctl bootstrap generate` | Generate `bootstrap/bootstrap.ps1` and `bootstrap/bootstrap.sh` |
