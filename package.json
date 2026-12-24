@@ -29,11 +29,10 @@
   "type": "module",
   "packageManager": "pnpm@10.34.10",
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   },
   "bin": {
-    "harnessctl": "./dist/cli.js"
+    "harnessctl": "dist/cli.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

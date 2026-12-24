@@ -20,8 +20,8 @@ describe('package metadata and CLI version sync', () => {
     const program = buildCli();
     expect(program.version()).toBe(pkg.version);
     expect(pkg.name).toBe('@lvh1012/harnessctl');
-    expect(pkg.bin.harnessctl).toBe('./dist/cli.js');
-    expect(pkg.publishConfig).toEqual({ access: 'public', provenance: true });
+    expect(pkg.bin.harnessctl).toBe('dist/cli.js');
+    expect(pkg.publishConfig).toEqual({ access: 'public' });
   });
 
   it('references the scoped npm package in generated bootstrap scripts', () => {
