@@ -1,6 +1,6 @@
 {
   "name": "@lvh1012/harnessctl",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Centralized Git-backed Single Source of Truth for AI coding agent harnesses",
   "license": "MIT",
   "author": "lvh1012",
