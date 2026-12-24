@@ -32,7 +32,7 @@ Ensure-Command "node" "OpenJS.NodeJS.LTS"
 
 if (-not (Get-Command "harnessctl" -ErrorAction SilentlyContinue)) {
   Write-Host "[harnessctl] Running harnessctl init via npx..." -ForegroundColor Cyan
-  npx --yes harnessctl init $RepoUrl
+  npx --yes @lvh1012/harnessctl init $RepoUrl
 } else {
   harnessctl init $RepoUrl
 }
@@ -78,7 +78,7 @@ ensure_deps
 if command -v harnessctl >/dev/null 2>&1; then
   harnessctl init "$REPO_URL"
 else
-  npx --yes harnessctl init "$REPO_URL"
+  npx --yes @lvh1012/harnessctl init "$REPO_URL"
 fi
 `;
 }

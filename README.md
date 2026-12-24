@@ -1,5 +1,9 @@
 # `harnessctl`
 
+[![CI](https://github.com/lvh1012/harnessctl/actions/workflows/ci.yml/badge.svg)](https://github.com/lvh1012/harnessctl/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/@lvh1012/harnessctl)](https://www.npmjs.com/package/@lvh1012/harnessctl)
+[![license](https://img.shields.io/npm/l/@lvh1012/harnessctl)](./LICENSE)
+
 A cross-platform **Git-backed Single Source of Truth (SSOT)** manager for your AI coding agent harness.
 
 Define your global **rules**, **skills**, **commands**, **subagents**, **MCP servers**, **hooks**, **agent overrides**, **CLI/runtime tools**, and **secret templates** once in a private Git repository — then compile, smart-merge, and bootstrap them onto any Windows, macOS, or Linux machine and any coding agent.
@@ -28,12 +32,20 @@ harnessctl adapter new opencode    # supports YAML spec or JS plugin
 
 > **Prerequisites:** Node.js `>= 24.7.0` (required for native `node:crypto` Argon2id vault KDF) and Git.
 
+### Installation
+
+```bash
+npm install -g @lvh1012/harnessctl
+# or
+pnpm add -g @lvh1012/harnessctl
+# or run without global install
+npx @lvh1012/harnessctl
+```
+
 ### 1. First-Time Setup (Capture Your Current Machine)
 
 ```bash
-pnpm install
-pnpm build
-node dist/cli.js init
+harnessctl init
 ```
 
 Or run the interactive TUI control center anytime with no arguments:
@@ -72,7 +84,39 @@ Or run the generated 1-line bootstrapper inside your SSOT repo (`bootstrap/boots
 ## Development
 
 ```bash
+pnpm install
 pnpm typecheck
 pnpm test
 pnpm build
+pnpm pack:check
 ```
+
+## Releasing
+
+Releases are automated via GitHub Actions ([`.github/workflows/release.yml`](./.github/workflows/release.yml)) using **npm Trusted Publishing (OIDC)** with cryptographic **Provenance** (no long-lived `NPM_TOKEN` secret required).
+
+### One-Time Initial Setup (First Publish Only)
+
+Because npm Trusted Publishing requires the package to exist on npmjs.org before binding a workflow:
+
+1. Publish the initial version manually once:
+   ```bash
+   npm login
+   npm publish --access public
+   ```
+2. Open `https://www.npmjs.com/package/@lvh1012/harnessctl/access` → **Trusted Publisher** → **GitHub Actions**:
+   - **Organization or user**: `lvh1012`
+   - **Repository**: `harnessctl`
+   - **Workflow filename**: `release.yml`
+   - **Environment name**: *(leave blank)*
+
+### Publishing New Versions
+
+Bump the SemVer version (which creates both the version commit and matching `vX.Y.Z` Git tag) and push:
+
+```bash
+pnpm version patch   # or: minor | major | prerelease --preid=beta
+git push origin main --follow-tags
+```
+
+Pushing a `v*.*.*` tag automatically verifies the release (`typecheck`, `test`, `build`, tag/version match), publishes `@lvh1012/harnessctl` to npmjs.org with Provenance, and creates a GitHub Release with auto-generated release notes.

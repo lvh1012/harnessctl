@@ -1,8 +1,37 @@
 {
-  "name": "harnessctl",
+  "name": "@lvh1012/harnessctl",
   "version": "0.1.0",
   "description": "Centralized Git-backed Single Source of Truth for AI coding agent harnesses",
+  "license": "MIT",
+  "author": "lvh1012",
+  "keywords": [
+    "ai",
+    "coding-agent",
+    "harness",
+    "cli",
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "copilot",
+    "antigravity",
+    "mcp",
+    "dotfiles",
+    "ssot"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lvh1012/harnessctl.git"
+  },
+  "homepage": "https://github.com/lvh1012/harnessctl#readme",
+  "bugs": {
+    "url": "https://github.com/lvh1012/harnessctl/issues"
+  },
   "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "bin": {
     "harnessctl": "./dist/cli.js"
   },
@@ -16,7 +45,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=24.7.0"
@@ -26,7 +56,9 @@
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "pack:check": "npm pack --dry-run",
+    "prepublishOnly": "pnpm run typecheck && pnpm run test && pnpm run build"
   },
   "dependencies": {
     "@clack/prompts": "^0.10.1",

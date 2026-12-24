@@ -156,7 +156,7 @@ export async function adapterNewCommand(options: AdapterNewOptions): Promise<voi
     const filePath = path.join(adaptersDir, `${id}.adapter.mjs`);
     const template = `import path from 'node:path';
 
-/** @type {import('harnessctl').AgentAdapter} */
+/** @type {import('@lvh1012/harnessctl').AgentAdapter} */
 export default {
   id: ${JSON.stringify(id)},
   displayName: ${JSON.stringify(displayName)},

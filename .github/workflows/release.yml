@@ -1,0 +1,136 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-*'
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Verify Git tag matches package.json version
+        shell: bash
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          echo "Git tag version:      ${TAG_VERSION}"
+          echo "package.json version: ${PKG_VERSION}"
+          if [ "${TAG_VERSION}" != "${PKG_VERSION}" ]; then
+            echo "::error::Git tag (${GITHUB_REF_NAME}) does not match package.json version (${PKG_VERSION})."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Run tests
+        run: pnpm run test
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Verify built CLI version
+        shell: bash
+        run: |
+          CLI_VERSION="$(node dist/cli.js --version | tr -d '\r\n')"
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          if [ "${CLI_VERSION}" != "${PKG_VERSION}" ]; then
+            echo "::error::CLI --version (${CLI_VERSION}) does not match package.json (${PKG_VERSION})."
+            exit 1
+          fi
+
+      - name: Preview package tarball
+        run: npm pack --dry-run
+
+  publish:
+    name: Publish to npm & GitHub Release
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Ensure npm >= 11.5.1 for OIDC Trusted Publishing
+        shell: bash
+        run: |
+          echo "Current npm version: $(npm -v)"
+          node -e "
+            const [maj, min, pat] = process.argv[1].split('.').map(Number);
+            const ok = maj > 11 || (maj === 11 && (min > 5 || (min === 5 && pat >= 1)));
+            process.exit(ok ? 0 : 1);
+          " "$(npm -v)" || npm install -g npm@latest
+          echo "Active npm version: $(npm -v)"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Determine npm dist-tag and prerelease flag
+        id: meta
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ "${VERSION}" == *-* ]]; then
+            PRERELEASE_ID="$(echo "${VERSION#*-}" | cut -d. -f1 | tr -cd 'a-zA-Z0-9-')"
+            DIST_TAG="${PRERELEASE_ID:-next}"
+            echo "dist_tag=${DIST_TAG}" >> "$GITHUB_OUTPUT"
+            echo "is_prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "dist_tag=latest" >> "$GITHUB_OUTPUT"
+            echo "is_prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish to npm Registry (OIDC + Provenance)
+        run: npm publish --provenance --access public --tag "${{ steps.meta.outputs.dist_tag }}" --ignore-scripts
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          ARGS=("${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --generate-notes)
+          if [ "${{ steps.meta.outputs.is_prerelease }}" = "true" ]; then
+            ARGS+=(--prerelease)
+          fi
+          gh release create "${ARGS[@]}"

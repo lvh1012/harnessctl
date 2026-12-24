@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { Command } from 'commander';
 import pc from 'picocolors';
 import { adapterListCommand, adapterNewCommand } from './commands/adapter';
@@ -26,6 +29,9 @@ import { validateCommand } from './commands/validate';
 import { runInteractiveMenu } from './ui/interactive-menu';
 import { isInteractiveTty } from './ui/prompts';
 
+const require = createRequire(import.meta.url);
+const { version: CLI_VERSION } = require('../package.json') as { version: string };
+
 function collectList(val: string, prev: string[]): string[] {
   return [...prev, ...val.split(',').map((s) => s.trim()).filter(Boolean)];
 }
@@ -38,7 +44,7 @@ export function buildCli(): Command {
     .description(
       'Git-backed Single Source of Truth for AI coding agent harnesses (Claude Code, Codex, Antigravity, Gemini CLI, Copilot & custom adapters)',
     )
-    .version('0.1.0');
+    .version(CLI_VERSION);
 
   program
     .command('init [git-url]')
@@ -297,7 +303,19 @@ async function main(): Promise<void> {
   await program.parseAsync(process.argv);
 }
 
-main().catch((err) => {
-  console.error(pc.red(`Error: ${err instanceof Error ? err.message : String(err)}`));
-  process.exit(1);
-});
+function isExecutedDirectly(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return fs.realpathSync(fileURLToPath(import.meta.url)) === fs.realpathSync(entry);
+  } catch {
+    return false;
+  }
+}
+
+if (isExecutedDirectly()) {
+  main().catch((err) => {
+    console.error(pc.red(`Error: ${err instanceof Error ? err.message : String(err)}`));
+    process.exit(1);
+  });
+}
