@@ -27,7 +27,7 @@
     "url": "https://github.com/lvh1012/harnessctl/issues"
   },
   "type": "module",
-  "packageManager": "pnpm@10.34.10",
+  "packageManager": "pnpm@11.28.10",
   "publishConfig": {
     "access": "public"
   },
