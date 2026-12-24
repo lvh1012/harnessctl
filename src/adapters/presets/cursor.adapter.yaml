@@ -1,0 +1,43 @@
+# Example Declarative Adapter for Cursor
+# Copy into <your-ssot-repo>/adapters/cursor.adapter.yaml and add `cursor` to harness.yaml targets.
+id: cursor
+displayName: Cursor
+detect:
+  paths:
+    - "~/.cursor"
+capabilities:
+  rules: true
+  skills: true
+  commands: false
+  subagents: false
+  mcp: true
+  hooks: false
+  overrides: false
+targets:
+  rules:
+    mode: single-file
+    path: "~/.cursor/rules/harness-global.mdc"
+    frontmatter:
+      alwaysApply: true
+      description: "Global harness rules managed by harnessctl"
+    onlyAlwaysOn: true
+  skills:
+    mode: directory-copy
+    path: "~/.cursor/skills/{{name}}"
+    requireFrontmatter:
+      - name
+      - description
+  mcp:
+    path: "~/.cursor/mcp.json"
+    format: json
+    rootKey: mcpServers
+    includeTypeField: false
+    httpUrlKey: url
+    headersKey: headers
+    rejectLegacySse: false
+    windowsCommandWrapper:
+      enabled: true
+      commands:
+        - npx
+        - pnpm
+        - npm
